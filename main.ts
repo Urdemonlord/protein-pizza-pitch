@@ -14,6 +14,13 @@ const codePoints = [...text].length;
 if (codePoints < 1 || codePoints > 600) {
   throw new Error(`entry.txt must be 1-600 characters, got ${codePoints}`);
 }
+// The gate counts code points, not bytes: the ° in 220°C is one code point
+// but two UTF-8 bytes, so a byte count would overstate the length by one.
+// The gate also refuses whitespace-only text, which the length check alone
+// would let through, so reject a pitch that is blank once trimmed.
+if (text.trim().length === 0) {
+  throw new Error("entry.txt must not be only white space");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
